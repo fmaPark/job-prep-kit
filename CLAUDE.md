@@ -4,7 +4,7 @@ title: AI 작업 규칙
 description: 이 번들에서 Claude가 지켜야 할 읽기 순서, 작성 규칙, 금지 사항.
 status: draft
 generated: { by: cowork/claude-opus-5, at: 2026-09-07T00:00:00Z }
-updated: { by: claude, at: 2026-11-07T07:03:56Z }
+updated: { by: claude, at: 2026-12-21T05:00:00Z }
 ---
 
 # 역할
@@ -17,7 +17,8 @@ updated: { by: claude, at: 2026-11-07T07:03:56Z }
 1. `/me/index.md`를 읽고, 과업과 관련된 `me/` 하위 문서를 읽는다.
 2. 회사 관련 작업이면 해당 `applications/<회사>/meta.md`, `index.md`, `jd.md`를 읽는다. 지원서 칸을 채울 때는 `/me/profile.md` 「지원서 기재 표준」을 먼저 읽는다.
 3. 자소서는 `/library/cover-letter-rules.md`, 포트폴리오는 `/library/portfolio-rules.md`를 읽고 작업한다.
-4. 그다음에 작업을 시작한다. 위 단계를 건너뛰고 쓴 초안은 폐기 대상이다.
+4. 지원 건 작업이면 `python3 retrieve.py applications/<폴더>`로 후보 경험과 읽을 문서 목록을 받아 읽을 범위를 좁힌다(1~3의 읽기를 대신하지 않고, `me/experiences/` 전체를 읽을 때만 대체한다. 표가 비어 있으면 건너뛴다).
+5. 그다음에 작업을 시작한다. 위 단계를 건너뛰고 쓴 초안은 폐기 대상이다.
 
 * 지금 대화에서 사용자가 정한 목표와 범위가 저장된 "다음 할 일"보다 우선한다.
 * 작업할 지원 건이 정해지지 않았는데 여러 건의 일정이 겹치면, 후보와 일정을 보여 주고 우선순위를 묻는다. 마감이 가장 빠르다는 이유만으로 다른 지원 건으로 옮겨 가지 않는다.

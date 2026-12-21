@@ -3,7 +3,7 @@ type: Guide
 title: 대시보드
 description: build-dashboard.py 실행법, 옵션, 읽어 가는 파일, 링크가 열리는 방식과 문제 해결.
 generated: { by: claude-code/claude-fable-5-1, at: 2026-09-08T00:30:00Z }
-updated: { by: claude, at: 2026-11-10T04:02:49Z }
+updated: { by: claude, at: 2026-12-21T05:00:00Z }
 ---
 
 # 대시보드
@@ -33,7 +33,12 @@ Windows에서는 `py build-dashboard.py` 또는 `python build-dashboard.py`.
 
 - **요약** — 진행 중인 지원, 가장 가까운 일정, 결과 깔때기(지원 → 서류 → 필기·과제 → 면접), 경험 원자 수, 미완성 문서 수. 미완성 문서는 `me/` 안에서 프론트매터에 `status: draft`가 남은 문서입니다. 템플릿에는 처음부터 이 표시가 있으니, 문서를 다 채우면 이 줄을 지우세요
 - **지원 현황** — 회사별 단계 · 다음 일정(D-day) · 다음 할 일. 제출 전에는 서류 마감, 제출 뒤에는 다음 전형 일정을 보여줍니다. 단계 칩, 일정 프리셋, 회사명 검색으로 거를 수 있습니다
-- **경험 원자** — 지원 건에서 참조된 횟수 순. 태그 필터(OR)와 페이지네이션
+- **경험 원자** — 쓰인 지원 건 수 순. 태그 필터(OR)와 페이지네이션. 카드의 "사용" 숫자는 아래 두 경로의 지원 건을 합친 수입니다
+  - **매핑** — `strategy.md` 매핑표의 `대응 경험` 칸에 링크가 걸린 지원 건
+  - **문서 사용** — 그 밖의 문서(자소서 · 면접 등) 본문에 링크가 걸린 지원 건
+- **경험 × 지원 건 표** — 경험을 행, 지원 건을 열로 놓고 칸마다 매핑 / 사용 / 둘 다 / 없음을 색으로 보여줍니다. 열 머리에는 서류 결과(통과 · 탈락 · 진행·미정)가 붙습니다. 어느 경험이 어느 지원 건에서 통했는지, 한 번도 안 쓰인 경험이 무엇인지 봅니다
+- **지원 건별 요구사항과 빈칸** — 지원 건마다 `strategy.md`에서 읽은 요구사항 수와 대응 경험이 없는 빈칸 수. 매핑표를 못 읽은 지원 건은 "표를 못 읽음"으로 표시합니다
+- **기술별 증명 경험 수** — `me/skills.md`의 기술마다 증명하는 경험이 몇 개인지. 0~1개인 기술은 강조해 보여줍니다
 - **바로가기** — 자주 여는 문서
 
 ### `applications/index.md` 자동 블록
@@ -57,7 +62,7 @@ Windows에서는 `py build-dashboard.py` 또는 `python build-dashboard.py`.
 |---|---|
 | `me/experiences/*.md`의 프론트매터 | 경험 원자 카드 (`title`, `description`, `tags`) |
 | `applications/*/meta.md`의 프론트매터 | 지원 현황 표와 보드 (`company`, `role`, `track`, `stage`, `stage_note`, `priority`, `deadline`, `applied_at`, `next_event`, `next_event_at`, `next_action`, `passed`, `skip`, `exit_stage`, `result_at`, `reason`). 칸 설명은 `applications/_template/meta.md` |
-| `applications/*/**.md` 본문 | 경험 원자 참조 횟수. 경험 파일 이름 전체가 등장하면 1회로 셉니다 |
+| `applications/*/strategy.md`의 매핑표, `applications/*/**.md` 본문의 `[[링크]]`, `me/skills.md`의 표 | 경험 × 지원 건 표, 요구사항 · 빈칸 수, 기술별 증명 경험 수, 경험 카드의 "사용" 숫자. 내부에서 `build-graph.py`가 읽어 메모리로 넘기며 `graph.json`을 쓰지는 않습니다. 읽는 규칙은 [폴더 구조](/docs/structure.md) 「문서가 그래프로 읽히는 방식」 |
 
 - `_template`으로 시작하는 파일 · 폴더는 세지 않습니다. 복제해서 생긴 `_template copy`, `_template 복사본`도 마찬가지이니, 복사한 뒤 이름을 회사 폴더 규칙대로 바꾸세요. `_sample`로 시작하면 "샘플" 표시가 붙습니다.
 - 날짜 칸은 `YYYY-MM-DD` 또는 `YYYY-MM-DD HH:MM` 형식이어야 D-day가 계산됩니다. 읽지 못하면 경고가 납니다.
@@ -67,8 +72,8 @@ Windows에서는 `py build-dashboard.py` 또는 `python build-dashboard.py`.
 - 지원안함인 건은 `result_at`을 결정일로 보여줍니다. 비워 두면 결정일이 `—`로 나옵니다.
 - `track`은 자유 텍스트입니다. 표시와 검색에만 쓰입니다.
 - `tags`는 한 줄(`tags: [백엔드, 협업]`)과 여러 줄(Obsidian 속성 편집기가 저장하는 형식) 둘 다 읽습니다.
-- 경험 파일 이름은 통째로 맞춰 봅니다. `2024-협업`은 `2024-협업갈등`이 등장해도 세지 않습니다.
-- 경험 원자 정렬이 의미 있게 동작하려면 `strategy.md` 매핑표에 경험 링크를 걸어야 합니다.
+- 경험 사용은 파일 이름이 아니라 `[[/me/experiences/파일명]]` 링크로 셉니다. 코드 블록 · 인라인 코드 안의 링크와 `[[확인필요: …]]` 같은 자리표시는 세지 않습니다.
+- 새 구역이 채워지려면 `strategy.md` 매핑표에 `대응 경험` 열과 경험 링크가 있어야 하고, 기술 구역은 `me/skills.md` 표에 `증명 경험` 열이 있어야 합니다. 비어 있으면 각 구역이 채우는 방법을 안내하는 빈 상태로 나옵니다. 처음 받은 `me/skills.md`는 빈 표라서 기술 구역이 빈 상태로 보이는 것이 정상입니다.
 
 ## 옵션
 
@@ -80,8 +85,13 @@ Windows에서는 `py build-dashboard.py` 또는 `python build-dashboard.py`.
 | `--vault NAME` | Obsidian 보관함 이름 (기본값: 이 폴더 이름) |
 | `--page-size N` | 경험 원자 카드 한 페이지 개수 (기본 9) |
 | `--base PATH` | 링크에 쓸 절대경로 기준. 다른 컴퓨터에서 만들어 옮길 때만 |
+| `--root PATH` | 읽을 번들 폴더 (기본값: 스크립트가 있는 폴더) |
+| `--out PATH` | 만들 HTML 경로 (기본값: `<root>/dashboard.html`). 주면 `applications/index.md`도 쓰지 않습니다 |
+| `--no-board` | `applications/index.md`를 갱신하지 않습니다 |
 
 예: `python3 build-dashboard.py --links vscode --page-size 12`
+
+다른 폴더를 읽기만 하고 그 안은 건드리지 않으려면 `python3 build-dashboard.py --root 읽을폴더 --out 만들경로.html --no-board`.
 
 ## 링크가 열리는 방식
 
@@ -109,7 +119,10 @@ tags:
 ```
 
 **경험 원자가 전부 "0개 지원 건"이다**
-회사 폴더의 `strategy.md`나 `cover-letter.md`에 경험 파일 이름이 등장하지 않아서입니다. 매핑표에 `[[/me/experiences/파일이름]]`처럼 링크를 거세요.
+회사 폴더의 `strategy.md`나 `cover-letter.md`에 경험으로 가는 링크가 없어서입니다. 파일 이름만 적으면 세지 않습니다. 매핑표에 `[[/me/experiences/파일이름]]`처럼 링크를 거세요. 오타 난 링크는 `python3 check-repo.py`가 끊긴 링크로 알려 줍니다.
+
+**새 구역이 "표를 못 읽음" 또는 빈 상태로 나온다**
+`strategy.md` 표 헤더에 `대응 경험`이 들어 있는지 확인하세요. 기술 구역은 `me/skills.md` 표의 `증명 경험`(또는 `근거 경험`) 열을 봅니다.
 
 **빌드할 때 ⚠ 경고가 뜬다**
 경고 문장이 고칠 칸을 알려줍니다. 단계 이름이 목록에 없으면 위 9개 중 하나로 고치고, 세부 단계는 `stage_note`에 옮기세요.

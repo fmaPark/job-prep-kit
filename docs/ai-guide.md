@@ -3,7 +3,7 @@ type: Guide
 title: AI와 함께 쓰기
 description: CLAUDE.md가 하는 일, 도구별로 적용하는 방법, 자주 쓰는 요청과 [[확인필요]] 표시의 의미.
 generated: { by: claude-code/claude-fable-5-1, at: 2026-09-08T00:30:00Z }
-updated: { by: claude, at: 2026-11-09T07:07:29Z }
+updated: { by: claude, at: 2026-12-21T05:00:00Z }
 ---
 
 # AI와 함께 쓰기
@@ -31,6 +31,8 @@ updated: { by: claude, at: 2026-11-09T07:07:29Z }
 | 그 밖의 코딩 에이전트 · AI 편집기 | 도구마다 규칙 파일 이름과 위치가 다릅니다. 해당 도구의 안내대로 규칙 파일을 만들고 `CLAUDE.md` 내용을 옮겨 씁니다 |
 | Claude 웹 · ChatGPT 등 웹 챗 | 프로젝트(Project)의 사용자 지침(custom instructions)에 `CLAUDE.md` 내용을 붙여 넣습니다 |
 | 그 외 | 대화를 시작할 때 "CLAUDE.md 읽고 시작해"라고 한 줄 던지고 파일을 첨부합니다 |
+
+지원 건 작업이면 AI는 읽기 전에 `python3 retrieve.py applications/<폴더>`로 그 건의 요구사항에 맞는 후보 경험과 읽을 문서 목록을 받아 읽을 범위를 좁힙니다. `strategy.md` 매핑표가 채워져 있어야 동작하고, 위 읽기 순서(`me/index.md`, `meta.md`, `jd.md` 등)를 대신하지는 않습니다. 후보에서 빠진 경험이 있을 수 있으니 의심되면 `me/experiences/`를 직접 훑습니다.
 
 웹 챗에서는 AI가 폴더를 직접 읽지 못하므로, 관련 문서(`me/experiences/`의 파일, 회사 폴더의 `jd.md`와 `strategy.md`)를 함께 붙여 넣어야 합니다.
 

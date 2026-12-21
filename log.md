@@ -2,6 +2,10 @@
 
 번들에 의미 있는 변경이 있을 때 한 줄씩 남긴다. 최신이 위.
 
+## 2026-12-21
+
+* **Graph**: 문서의 `type` · `[[링크]]` · 표를 노드와 연결로 읽는 그래프 계층 문서 반영. `build-graph.py`(그래프 생성, `graph.json`은 생성물), `retrieve.py`(요구사항별 후보 경험과 읽을 문서 목록), `eval.py`(키워드 검색과 비교 측정), `check-repo.py`의 끊긴 링크 경고를 README · `docs/structure.md`(노드 · 연결 표와 표 작성 규칙, `tests/` 설명) · `docs/dashboard.md`(새 구역 3개, `--root` · `--out` · `--no-board`, "사용" 숫자의 매핑 · 문서 사용 구분)에 안내. `CLAUDE.md` · `docs/ai-guide.md` · `playbook.md`에 지원 건 작업 전 `retrieve.py`로 읽을 문서를 좁히는 한 줄, `docs/scope.md`에 임베딩 검색 · 요구사항 자동 추출을 하지 않는다는 항목 추가. 검색 효과는 아직 측정 전이라 문서에 수치를 쓰지 않았다.
+
 ## 2026-11-10
 
 * **Dashboard**: `_template copy` · `_template 복사본` 같은 템플릿 복제본을 지원 건 · 경험에서 제외(문서 설명과 일치). 경험 참조는 파일 이름 전체가 맞을 때만 센다(`2024-협업`이 `2024-협업갈등`에 걸리지 않음). `docs/dashboard.md` · `docs/structure.md`에 반영하고, 다 채운 문서에서 `status: draft`를 지우라는 안내와 `dashboard.html`이 처음엔 없다는 안내 추가.
