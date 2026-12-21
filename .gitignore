@@ -14,3 +14,6 @@ Thumbs.db
 # Python
 __pycache__/
 *.py[cod]
+
+# 생성물 — build-graph.py 가 다시 만든다
+graph.json
