@@ -4,7 +4,7 @@ title: 작업 워크플로우
 description: 자기분석부터 회고까지, 각 단계에서 무엇을 어느 파일에 남기는지 정리한 절차서.
 status: draft
 generated: { by: cowork/claude-opus-5, at: 2026-09-07T00:00:00Z }
-updated: { by: claude, at: 2026-11-09T07:07:29Z }
+updated: { by: claude, at: 2026-12-21T05:00:00Z }
 ---
 
 # 0. 원칙
@@ -54,6 +54,7 @@ applications/_template/ → applications/YYYY-MM-회사명-직무/
 1. `jd.md` — 공고 원문을 그대로 붙여넣는다. 요약하지 않는다.
 2. `research.md` — 회사/제품/조직 조사. 시의성 있으므로 `stale_after` 설정.
 3. `strategy.md` — JD 요구사항 ↔ 내 경험 매핑표. **여기가 핵심이다.** 매핑이 안 되는 칸이 곧 리스크이고 면접 질문이다. 사건 × 칸 배치표로 어느 경험을 어느 칸(자소서 문항 · 경력란 · 프로젝트란)에 쓸지도 정한다.
+   * 표가 채워진 뒤에는 `python3 retrieve.py applications/<폴더>`로 요구사항별 후보 경험과 읽을 문서 목록을 받아, 이후 작업에서 읽을 문서를 좁힌다. 빈칸이 많거나 후보가 이상하면 매핑표부터 다시 본다.
 4. `application-form.md` — 지원서 양식의 제약과 칸별 입력값. 기준은 `/me/profile.md` 「지원서 기재 표준」이다. 이전 지원 건의 양식을 복사해서 시작하지 않는다.
 5. `cover-letter.md` — 전략이 선 뒤에 쓴다. 순서를 바꾸면 매번 다시 쓰게 된다. **소재 고르기(디깅)와 작성은 다른 날로 나눈다.** 마감 전날까지 소재가 정해지지 않았다면 그날은 디깅만 한다.
 6. `interview.md` — 면접 대본, 예상 질문, 꼬리질문.
@@ -70,7 +71,7 @@ applications/_template/ → applications/YYYY-MM-회사명-직무/
 
 | 시점 | 하는 일 | 남는 곳 |
 |---|---|---|
-| 매주 · 상태가 바뀔 때 | 회사 폴더 `meta.md` 갱신 → `python3 build-dashboard.py` | `/applications/index.md`(자동 블록) · `dashboard.html` |
+| 매주 · 상태가 바뀔 때 | 회사 폴더 `meta.md` 갱신 → `python3 build-dashboard.py`. 링크를 손봤다면 `python3 check-repo.py`로 끊긴 링크 확인 | `/applications/index.md`(자동 블록) · `dashboard.html` |
 | 자소서 초안 후 | 반박 받기 → 수정 | `drafts/` |
 | 면접 후 | 실제 받은 질문 기록 · 상세 복기 | `/library/question-bank.md` · `interview-review.md`(`_template/optional/`에서 회사 폴더로 옮겨 씀) |
 | 필기·과제 후 | 틀린 유형 · 막힌 지점 복기 | `/library/assessments/review-log.md` |
