@@ -78,6 +78,7 @@ def evaluate(graph, root, ks):
 
     methods = ("graph", "keyword")
     acc = {m: {"recall": {k: 0.0 for k in ks}, "chars": {k: 0.0 for k in ks}} for m in methods}
+    no_cand = {m: 0 for m in methods}   # 후보가 하나도 없던 요구사항 수 (글자 0은 '덜 읽음'이 아니다)
     count = 0
     for app in targets:
         pruned = prune_graph(graph, app)
@@ -91,6 +92,8 @@ def evaluate(graph, root, ks):
             ranks = {"graph": graph_rank(pruned, r["text"], app),
                      "keyword": keyword_rank(graph, root, r["text"])}
             for m in methods:
+                if not ranks[m]:
+                    no_cand[m] += 1
                 for k in ks:
                     top = ranks[m][:k]
                     acc[m]["recall"][k] += len(set(top) & truth) / len(truth)
@@ -101,7 +104,7 @@ def evaluate(graph, root, ks):
                             "chars": round(acc[m]["chars"][k] / count, 1)} for k in ks}
                for m in methods}
     return {"status": "ok", "k": list(ks), "applications": len(targets), "requirements": count,
-            "metrics": metrics}
+            "metrics": metrics, "no_candidates": no_cand}
 
 
 def format_table(res):
@@ -116,7 +119,11 @@ def format_table(res):
             v = res["metrics"][m][str(k)]
             row += "  %-10.3f %-8.0f" % (v["recall"], v["chars"])
         lines.append(row)
-    lines.append("(요구사항 단위 평균. 글자@k = 상위 k개 경험 파일 글자 수 합의 평균. 표본이 작으면 값도 불안정하다.)")
+    nc = res.get("no_candidates") or {}
+    lines.append("후보 없음: " + " · ".join("%s %d/%d" % (m, nc.get(m, 0), res["requirements"])
+                                         for m in ("graph", "keyword")))
+    lines.append("(요구사항 단위 평균. 글자@k = 상위 k개 경험 파일 글자 수 합의 평균. "
+                 "후보가 없으면 글자 0으로 세므로, 글자 수는 재현율과 함께 읽는다. 표본이 작으면 값도 불안정하다.)")
     return "\n".join(lines)
 
 

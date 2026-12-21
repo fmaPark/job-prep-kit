@@ -1105,7 +1105,7 @@ def write_board(apps, today):
 # ── 그래프 구역 ─────────────────────────────────────────────────────────
 
 def result_of(a):
-    """서류 결과: 통과 / 탈락 / 진행·미정."""
+    """서류 결과: 통과 / 탈락 / 진행·미정. a 는 collect_applications 가 정규화한 지원 건이 우선."""
     if any("서류" in x for x in a.get("passed") or []):
         return "pass", "서류 통과"
     if a.get("stage") == "불합격" and step_group(a.get("exit_stage") or "") == "서류":
@@ -1117,7 +1117,7 @@ def graph_empty(msg):
     return f"<div class='card'><div class='empty'>{msg}</div></div>"
 
 
-def graph_section(graph, exps):
+def graph_section(graph, exps, apps=()):
     h = ["<section id='graph'><div class='sec-head'><span class='sec-tag'>04 — 연결 지도</span>"
          "<h2>경험·지원 건·기술의 연결</h2><p>문서의 <code>[[링크]]</code>와 표를 그래프로 읽은 "
          "결과입니다. <b>매핑</b>은 <code>strategy.md</code> 표의 대응 경험, <b>사용</b>은 그 밖의 "
@@ -1150,8 +1150,10 @@ def graph_section(graph, exps):
                  "<span><span class='cell both'>매·문</span>둘 다</span>"
                  "<span><span class='cell none'>·</span>없음</span></div>")
         h.append("<div class='card tablecard'><table class='matrix'><thead><tr><th></th>")
+        # stage 별칭·"불합격 (서류)" 같은 예전 표기는 collect_applications 가 이미 풀어 두었다
+        by_folder = {rel_id(x["folder"]): x for x in apps}
         for a in gapps:
-            kind, label = result_of(a)
+            kind, label = result_of(by_folder.get(a["id"], a))
             chip = {"pass": "st-pass", "fail": "st-fail", "wait": "st-skip"}[kind]
             h.append(f"<th><span class='co'>{e(short(a.get('company') or a['id']))}</span><br>"
                      f"<span class='chip {chip}'>{e(label)}</span></th>")
@@ -1423,7 +1425,7 @@ def build():
     h.append("</section>")
 
     # ── 04 연결 지도 ──
-    h.append(graph_section(graph, exps))
+    h.append(graph_section(graph, exps, apps))
 
     # ── 05 바로가기 ──
     h.append("<section id='links'><div class='sec-head'>"
