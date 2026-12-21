@@ -1,0 +1,433 @@
+{
+  "broken": [
+    {
+      "line": 13,
+      "link": "/me/experiences/2022-없는-경험",
+      "reason": "missing",
+      "source": "applications/2026-01-가상전자-운영지원/cover-letter.md"
+    },
+    {
+      "line": 10,
+      "link": "중복",
+      "reason": "ambiguous",
+      "source": "applications/2026-03-샘플식품-기획/research.md"
+    }
+  ],
+  "edges": [
+    {
+      "column": "증명 경험",
+      "kind": "demonstrates",
+      "source": "me/experiences/2023-동아리-회계정리.md",
+      "target": "skill:스프레드시트"
+    },
+    {
+      "column": "증명 경험",
+      "kind": "demonstrates",
+      "source": "me/experiences/2024-설문-분석.md",
+      "target": "skill:설문 설계"
+    },
+    {
+      "column": "증명 경험",
+      "kind": "demonstrates",
+      "source": "me/experiences/2024-설문-분석.md",
+      "target": "skill:스프레드시트"
+    },
+    {
+      "column": "증명 경험",
+      "kind": "demonstrates",
+      "source": "me/experiences/2024-재고-점검표.md",
+      "target": "skill:스프레드시트"
+    },
+    {
+      "column": "근거 경험",
+      "kind": "demonstrates",
+      "source": "me/experiences/2024-재고-점검표.md",
+      "target": "skill:점검 시간 단축 (가상)"
+    },
+    {
+      "grade": "실무",
+      "kind": "maps",
+      "source": "applications/2026-01-가상전자-운영지원/strategy.md#r1",
+      "target": "me/experiences/2024-재고-점검표.md"
+    },
+    {
+      "grade": "프로젝트",
+      "kind": "maps",
+      "source": "applications/2026-01-가상전자-운영지원/strategy.md#r2",
+      "target": "me/experiences/2024-설문-분석.md"
+    },
+    {
+      "grade": "강",
+      "kind": "maps",
+      "source": "applications/2026-02-예시은행-데이터분석/strategy.md#r1",
+      "target": "me/experiences/2024-설문-분석.md"
+    },
+    {
+      "grade": "중",
+      "kind": "maps",
+      "source": "applications/2026-02-예시은행-데이터분석/strategy.md#r2",
+      "target": "me/experiences/2023-동아리-회계정리.md"
+    },
+    {
+      "grade": "중",
+      "kind": "maps",
+      "source": "applications/2026-02-예시은행-데이터분석/strategy.md#r2",
+      "target": "me/experiences/2024-재고-점검표.md"
+    },
+    {
+      "grade": "프로젝트",
+      "kind": "maps",
+      "source": "applications/2026-02-예시은행-데이터분석/strategy.md#r4",
+      "target": "me/experiences/2025-신규입사-안내.md"
+    },
+    {
+      "kind": "related",
+      "source": "me/experiences/2024-설문-분석.md",
+      "target": "me/experiences/2023-동아리-회계정리.md"
+    },
+    {
+      "kind": "related",
+      "source": "me/experiences/2024-재고-점검표.md",
+      "target": "me/experiences/2024-설문-분석.md"
+    },
+    {
+      "kind": "requires",
+      "source": "applications/2026-01-가상전자-운영지원",
+      "target": "applications/2026-01-가상전자-운영지원/strategy.md#r1"
+    },
+    {
+      "kind": "requires",
+      "source": "applications/2026-01-가상전자-운영지원",
+      "target": "applications/2026-01-가상전자-운영지원/strategy.md#r2"
+    },
+    {
+      "kind": "requires",
+      "source": "applications/2026-01-가상전자-운영지원",
+      "target": "applications/2026-01-가상전자-운영지원/strategy.md#r3"
+    },
+    {
+      "kind": "requires",
+      "source": "applications/2026-02-예시은행-데이터분석",
+      "target": "applications/2026-02-예시은행-데이터분석/strategy.md#r1"
+    },
+    {
+      "kind": "requires",
+      "source": "applications/2026-02-예시은행-데이터분석",
+      "target": "applications/2026-02-예시은행-데이터분석/strategy.md#r2"
+    },
+    {
+      "kind": "requires",
+      "source": "applications/2026-02-예시은행-데이터분석",
+      "target": "applications/2026-02-예시은행-데이터분석/strategy.md#r3"
+    },
+    {
+      "kind": "requires",
+      "source": "applications/2026-02-예시은행-데이터분석",
+      "target": "applications/2026-02-예시은행-데이터분석/strategy.md#r4"
+    },
+    {
+      "application": "applications/2026-01-가상전자-운영지원",
+      "doc_type": "Cover Letter",
+      "kind": "uses",
+      "source": "applications/2026-01-가상전자-운영지원/cover-letter.md",
+      "target": "me/experiences/2023-동아리-회계정리.md"
+    },
+    {
+      "application": "applications/2026-01-가상전자-운영지원",
+      "doc_type": "Cover Letter",
+      "kind": "uses",
+      "source": "applications/2026-01-가상전자-운영지원/cover-letter.md",
+      "target": "me/experiences/2024-재고-점검표.md"
+    },
+    {
+      "application": "applications/2026-01-가상전자-운영지원",
+      "doc_type": "Strategy",
+      "kind": "uses",
+      "source": "applications/2026-01-가상전자-운영지원/strategy.md",
+      "target": "me/experiences/2025-신규입사-안내.md"
+    },
+    {
+      "application": "applications/2026-02-예시은행-데이터분석",
+      "doc_type": "Application Form",
+      "kind": "uses",
+      "source": "applications/2026-02-예시은행-데이터분석/application-form.md",
+      "target": "me/experiences/2024-설문-분석.md"
+    },
+    {
+      "application": "applications/2026-03-샘플식품-기획",
+      "doc_type": "Cover Letter",
+      "kind": "uses",
+      "source": "applications/2026-03-샘플식품-기획/drafts/2026-03-01-v1.md",
+      "target": "me/experiences/2023-동아리-회계정리.md"
+    },
+    {
+      "application": "applications/2026-03-샘플식품-기획",
+      "doc_type": "Company Research",
+      "kind": "uses",
+      "source": "applications/2026-03-샘플식품-기획/research.md",
+      "target": "me/experiences/2024-재고-점검표.md"
+    },
+    {
+      "application": "applications/2026-03-샘플식품-기획",
+      "doc_type": "Company Research",
+      "kind": "uses",
+      "source": "applications/2026-03-샘플식품-기획/research.md",
+      "target": "me/experiences/2025-신규입사-안내.md"
+    }
+  ],
+  "gaps": [
+    "applications/2026-01-가상전자-운영지원/strategy.md#r3",
+    "applications/2026-02-예시은행-데이터분석/strategy.md#r3"
+  ],
+  "nodes": [
+    {
+      "company": "가상전자",
+      "exit_stage": "",
+      "id": "applications/2026-01-가상전자-운영지원",
+      "kind": "Application",
+      "passed": [
+        "서류"
+      ],
+      "path": "applications/2026-01-가상전자-운영지원/meta.md",
+      "role": "운영 지원",
+      "stage": "면접",
+      "title": "가상전자 — 운영 지원"
+    },
+    {
+      "application": "applications/2026-01-가상전자-운영지원",
+      "doc_type": "Cover Letter",
+      "id": "applications/2026-01-가상전자-운영지원/cover-letter.md",
+      "kind": "Document",
+      "path": "applications/2026-01-가상전자-운영지원/cover-letter.md",
+      "title": "가상전자 자소서"
+    },
+    {
+      "application": "applications/2026-01-가상전자-운영지원",
+      "doc_type": "Strategy",
+      "id": "applications/2026-01-가상전자-운영지원/strategy.md",
+      "kind": "Document",
+      "path": "applications/2026-01-가상전자-운영지원/strategy.md",
+      "title": "가상전자 — 운영 지원 지원 전략"
+    },
+    {
+      "application": "applications/2026-01-가상전자-운영지원",
+      "gap": false,
+      "grade": "실무",
+      "id": "applications/2026-01-가상전자-운영지원/strategy.md#r1",
+      "kind": "Requirement",
+      "line": 12,
+      "path": "applications/2026-01-가상전자-운영지원/strategy.md",
+      "text": "재고 관리 경험"
+    },
+    {
+      "application": "applications/2026-01-가상전자-운영지원",
+      "gap": false,
+      "grade": "프로젝트",
+      "id": "applications/2026-01-가상전자-운영지원/strategy.md#r2",
+      "kind": "Requirement",
+      "line": 13,
+      "path": "applications/2026-01-가상전자-운영지원/strategy.md",
+      "text": "데이터 정리 능력"
+    },
+    {
+      "application": "applications/2026-01-가상전자-운영지원",
+      "gap": true,
+      "grade": "없음",
+      "id": "applications/2026-01-가상전자-운영지원/strategy.md#r3",
+      "kind": "Requirement",
+      "line": 14,
+      "path": "applications/2026-01-가상전자-운영지원/strategy.md",
+      "text": "물류 시스템 사용 (우대)"
+    },
+    {
+      "company": "예시은행",
+      "exit_stage": "서류",
+      "id": "applications/2026-02-예시은행-데이터분석",
+      "kind": "Application",
+      "passed": [],
+      "path": "applications/2026-02-예시은행-데이터분석/meta.md",
+      "role": "데이터 분석",
+      "stage": "불합격",
+      "title": "예시은행 — 데이터 분석"
+    },
+    {
+      "application": "applications/2026-02-예시은행-데이터분석",
+      "doc_type": "Application Form",
+      "id": "applications/2026-02-예시은행-데이터분석/application-form.md",
+      "kind": "Document",
+      "path": "applications/2026-02-예시은행-데이터분석/application-form.md",
+      "title": "예시은행 지원서 칸"
+    },
+    {
+      "application": "applications/2026-02-예시은행-데이터분석",
+      "doc_type": "Strategy",
+      "id": "applications/2026-02-예시은행-데이터분석/strategy.md",
+      "kind": "Document",
+      "path": "applications/2026-02-예시은행-데이터분석/strategy.md",
+      "title": "예시은행 — 데이터 분석 지원 전략"
+    },
+    {
+      "application": "applications/2026-02-예시은행-데이터분석",
+      "gap": false,
+      "grade": "강",
+      "id": "applications/2026-02-예시은행-데이터분석/strategy.md#r1",
+      "kind": "Requirement",
+      "line": 12,
+      "path": "applications/2026-02-예시은행-데이터분석/strategy.md",
+      "text": "설문 데이터 분석"
+    },
+    {
+      "application": "applications/2026-02-예시은행-데이터분석",
+      "gap": false,
+      "grade": "중",
+      "id": "applications/2026-02-예시은행-데이터분석/strategy.md#r2",
+      "kind": "Requirement",
+      "line": 13,
+      "path": "applications/2026-02-예시은행-데이터분석/strategy.md",
+      "text": "수치 정리 · 보고"
+    },
+    {
+      "application": "applications/2026-02-예시은행-데이터분석",
+      "gap": true,
+      "grade": "없음",
+      "id": "applications/2026-02-예시은행-데이터분석/strategy.md#r3",
+      "kind": "Requirement",
+      "line": 19,
+      "path": "applications/2026-02-예시은행-데이터분석/strategy.md",
+      "text": "금융 도메인 이해"
+    },
+    {
+      "application": "applications/2026-02-예시은행-데이터분석",
+      "gap": false,
+      "grade": "프로젝트",
+      "id": "applications/2026-02-예시은행-데이터분석/strategy.md#r4",
+      "kind": "Requirement",
+      "line": 20,
+      "path": "applications/2026-02-예시은행-데이터분석/strategy.md",
+      "text": "신입 교육 경험"
+    },
+    {
+      "company": "샘플식품",
+      "exit_stage": "",
+      "id": "applications/2026-03-샘플식품-기획",
+      "kind": "Application",
+      "passed": [],
+      "path": "applications/2026-03-샘플식품-기획/meta.md",
+      "role": "서비스 기획",
+      "stage": "서류작성",
+      "title": "샘플식품 — 서비스 기획"
+    },
+    {
+      "application": "applications/2026-03-샘플식품-기획",
+      "doc_type": "Cover Letter",
+      "id": "applications/2026-03-샘플식품-기획/drafts/2026-03-01-v1.md",
+      "kind": "Document",
+      "path": "applications/2026-03-샘플식품-기획/drafts/2026-03-01-v1.md",
+      "title": "샘플식품 자소서 v1"
+    },
+    {
+      "application": "applications/2026-03-샘플식품-기획",
+      "doc_type": "Company Research",
+      "id": "applications/2026-03-샘플식품-기획/research.md",
+      "kind": "Document",
+      "path": "applications/2026-03-샘플식품-기획/research.md",
+      "title": "샘플식품 조사"
+    },
+    {
+      "application": "applications/2026-03-샘플식품-기획",
+      "doc_type": "Strategy",
+      "id": "applications/2026-03-샘플식품-기획/strategy.md",
+      "kind": "Document",
+      "path": "applications/2026-03-샘플식품-기획/strategy.md",
+      "title": "샘플식품 — 서비스 기획 지원 전략"
+    },
+    {
+      "id": "me/experiences/2023-동아리-회계정리.md",
+      "kind": "Experience",
+      "path": "me/experiences/2023-동아리-회계정리.md",
+      "tags": [
+        "회계",
+        "정리"
+      ],
+      "title": "동아리 회계 장부 정리"
+    },
+    {
+      "id": "me/experiences/2024-설문-분석.md",
+      "kind": "Experience",
+      "path": "me/experiences/2024-설문-분석.md",
+      "tags": [
+        "데이터"
+      ],
+      "title": "고객 설문 응답 분석"
+    },
+    {
+      "id": "me/experiences/2024-재고-점검표.md",
+      "kind": "Experience",
+      "path": "me/experiences/2024-재고-점검표.md",
+      "tags": [
+        "운영"
+      ],
+      "title": "창고 재고 점검표 개편"
+    },
+    {
+      "id": "me/experiences/2025-신규입사-안내.md",
+      "kind": "Experience",
+      "path": "me/experiences/2025-신규입사-안내.md",
+      "tags": [
+        "교육"
+      ],
+      "title": "신규 입사자 안내 자료 제작"
+    },
+    {
+      "id": "skill:설문 설계",
+      "kind": "Skill",
+      "name": "설문 설계",
+      "path": "me/skills.md",
+      "section": "전문 지식 · 도구"
+    },
+    {
+      "id": "skill:스프레드시트",
+      "kind": "Skill",
+      "name": "스프레드시트",
+      "path": "me/skills.md",
+      "section": "전문 지식 · 도구"
+    },
+    {
+      "id": "skill:점검 시간 단축 (가상)",
+      "kind": "Skill",
+      "name": "점검 시간 단축 (가상)",
+      "path": "me/skills.md",
+      "section": "성과 수치와 산출 방법"
+    },
+    {
+      "id": "skill:프레젠테이션",
+      "kind": "Skill",
+      "name": "프레젠테이션",
+      "path": "me/skills.md",
+      "section": "전문 지식 · 도구"
+    }
+  ],
+  "stats": {
+    "broken": 2,
+    "edges": {
+      "demonstrates": 5,
+      "maps": 6,
+      "related": 2,
+      "requires": 7,
+      "uses": 7
+    },
+    "gaps": 2,
+    "nodes": {
+      "Application": 3,
+      "Document": 7,
+      "Experience": 4,
+      "Requirement": 7,
+      "Skill": 4
+    },
+    "unparsed": 1
+  },
+  "unparsed": [
+    "applications/2026-03-샘플식품-기획/strategy.md"
+  ],
+  "version": 1
+}
