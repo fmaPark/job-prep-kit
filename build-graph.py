@@ -149,7 +149,8 @@ def target_of(inner):
 
 def is_placeholder(target):
     t = target.strip()
-    return (t == "" or t.startswith("확인필요") or t == "링크"
+    # "링크", "경험 원자 링크"처럼 템플릿이 쓰는 자리표시
+    return (t == "" or t.startswith("확인필요") or t == "링크" or t.endswith(" 링크")
             or "..." in t or "…" in t or "<" in t or ">" in t)
 
 

@@ -38,6 +38,12 @@ class GraphTest(unittest.TestCase):
         expected = json.loads(EXPECTED.read_text(encoding="utf-8"))
         self.assertEqual(G.build_graph(BUNDLE), expected)
 
+    def test_placeholders_are_not_links(self):
+        for t in ["", "확인필요: 수치", "링크", "경험 원자 링크", "/me/experiences/...", "<파일>"]:
+            self.assertTrue(G.is_placeholder(t), t)
+        for t in ["2024-재고-점검표", "/me/skills.md", "링크모음"]:
+            self.assertFalse(G.is_placeholder(t), t)
+
     def test_build_graph_writes_nothing(self):
         before = snapshot(BUNDLE)
         G.build_graph(BUNDLE)
