@@ -69,6 +69,20 @@ class GraphTest(unittest.TestCase):
             self.assertEqual([(e["kind"], e["target"]) for e in g["edges"] if e["kind"] == "uses"],
                              [("uses", nfc_id)])
 
+    def test_duplicate_name_prefers_same_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for d in ("applications/a1/notes", "applications/a2/notes"):
+                (root / d).mkdir(parents=True)
+                (root / d / "체크리스트.md").write_text("---\ntype: Note\n---\n", encoding="utf-8")
+            (root / "applications/a1/notes/메모.md").write_text(
+                "---\ntype: Note\n---\n[[체크리스트]]\n", encoding="utf-8")
+            (root / "applications/a1/메모.md").write_text(
+                "---\ntype: Note\n---\n[[체크리스트]]\n", encoding="utf-8")
+            g = G.build_graph(root)
+            self.assertEqual([(b["source"], b["reason"]) for b in g["broken"]],
+                             [("applications/a1/메모.md", "ambiguous")])
+
     def test_out_does_not_write_into_root(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "bundle"

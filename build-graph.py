@@ -189,6 +189,10 @@ class Resolver:
             names = set(self.by_name.get(target, [])) | set(self.by_name.get(target + ".md", []))
             if len(names) == 1:
                 return next(iter(names)), None
+            # Obsidian처럼 이름이 겹치면 링크를 건 문서와 같은 폴더의 파일을 고른다
+            near = [k for k in names if posixpath.dirname(k) == doc_dir]
+            if len(near) == 1:
+                return near[0], None
             return None, ("ambiguous" if names else "missing")
         return (hit, None) if hit else (None, "missing")
 
