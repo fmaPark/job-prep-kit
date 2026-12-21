@@ -11,12 +11,17 @@
     --vault NAME   Obsidian 보관함 이름. 기본값은 이 폴더 이름.
     --page-size N  경험 원자 카드 한 페이지 개수 (기본 9)
     --links SCHEME obsidian(기본) | vscode | file
+    --root PATH    스캔할 번들 폴더 (기본: 이 스크립트가 있는 폴더)
+    --out PATH     결과 HTML 경로 (기본: <root>/dashboard.html).
+                   주어지면 applications/index.md 는 쓰지 않는다.
+    --no-board     applications/index.md 자동 블록을 쓰지 않는다
+    --graph JSON   개발용. build-graph.py 대신 이 그래프 JSON 을 읽는다
     -h, --help     이 사용법만 보여 주고 끝낸다. 빌드하지 않는다.
 
 읽는 것
     me/experiences/*.md        경험 원자 (프론트매터 title/description/tags)
     applications/*/meta.md     지원 건 상태 — 정본. 칸 설명은 applications/_template/meta.md
-    applications/*/**.md       경험 원자 참조 횟수 집계용
+    applications/*/**.md       경험 원자 참조 횟수 집계용 (build-graph.py 의 그래프를 쓴다)
 
 쓰는 것
     dashboard.html
@@ -29,6 +34,8 @@ meta.md 칸이 이상하면 빌드할 때 ⚠ 경고로 알리고 대시보드 �
 """
 
 import html
+import importlib.util
+import json
 import re
 import sys
 import unicodedata
@@ -37,8 +44,7 @@ from datetime import date, datetime
 from pathlib import Path
 from urllib.parse import quote
 
-BUNDLE = Path(__file__).resolve().parent
-OUT = BUNDLE / "dashboard.html"
+SCRIPT_DIR = Path(__file__).resolve().parent
 
 # --help / -h: 사용법만 보여 주고 아무것도 쓰지 않는다.
 if __name__ == "__main__" and ({"-h", "--help"} & set(sys.argv[1:])):
@@ -53,6 +59,13 @@ def _arg(name, default=None):
             return sys.argv[i + 1]
     return default
 
+
+BUNDLE = Path(_arg("--root", str(SCRIPT_DIR))).resolve()
+OUT = Path(_arg("--out")) if _arg("--out") else BUNDLE / "dashboard.html"
+# --out 이나 --no-board 가 있으면 번들 안에는 아무것도 쓰지 않는다.
+WRITE_BOARD = not ("--no-board" in sys.argv or "--out" in sys.argv)
+GRAPH_JSON = _arg("--graph")
+GRAPH_WARNINGS = []
 
 # 링크에 쓸 절대경로 기준. 보통은 이 스크립트가 있는 폴더 그대로.
 LINK_BASE = Path(_arg("--base", str(BUNDLE)))
@@ -87,7 +100,7 @@ BOARD = BUNDLE / "applications" / "index.md"
 PAGE_SIZE = int(_arg("--page-size", "9"))   # 경험 원자 카드 한 페이지 개수
 TAG_VISIBLE = 12
 NAV = [("summary", "요약"), ("apps", "지원 현황"),
-       ("exps", "경험 원자"), ("links", "바로가기")]
+       ("exps", "경험 원자"), ("graph", "연결 지도"), ("links", "바로가기")]
 DUE_PRESETS = [("all", "전체"), ("7", "7일 내"), ("30", "30일 내"), ("none", "날짜 미정"), ("past", "지난 일정")]
 
 
@@ -171,7 +184,7 @@ def collect_experiences():
             "tags": [norm(t) for t in tags] if isinstance(tags, list) else [],
             "sample": p.name.startswith("_sample"),
             "mtime": p.stat().st_mtime,
-            "uses": 0,
+            "uses": 0, "mapped": set(), "used": set(),
         })
     return items
 
@@ -236,17 +249,69 @@ def collect_applications():
     return apps
 
 
-def count_usage(experiences, apps):
-    for app in apps:
-        blob = ""
-        for p in app["folder"].rglob("*.md"):
-            try:
-                blob += norm(p.read_text(encoding="utf-8"))
-            except (OSError, UnicodeDecodeError):
-                pass
-        for exp in experiences:
-            if exp["stem"] and stem_pattern(exp["stem"]).search(blob):
-                exp["uses"] += 1
+def load_graph():
+    """그래프 dict 를 돌려준다. 없으면 None 과 함께 경고를 남긴다."""
+    if GRAPH_JSON:
+        try:
+            return json.loads(Path(GRAPH_JSON).read_text(encoding="utf-8"))
+        except (OSError, ValueError) as ex:
+            GRAPH_WARNINGS.append(f"--graph {GRAPH_JSON} 를 읽지 못했습니다: {ex}")
+            return None
+    path = SCRIPT_DIR / "build-graph.py"
+    if not path.exists():
+        GRAPH_WARNINGS.append("build-graph.py 가 없어 그래프 구역을 비워 둡니다")
+        return None
+    try:
+        spec = importlib.util.spec_from_file_location("build_graph", str(path))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod.build_graph(BUNDLE)
+    except Exception as ex:  # 그래프가 깨져도 기존 화면은 그대로 그린다
+        GRAPH_WARNINGS.append(f"그래프를 만들지 못했습니다: {ex}")
+        return None
+
+
+def rel_id(path):
+    try:
+        return norm(path.resolve().relative_to(BUNDLE).as_posix())
+    except ValueError:
+        return norm(path.name)
+
+
+def count_usage(experiences, apps, graph):
+    """경험마다 mapped(전략 표에 매핑된 지원 건)와 used(문서에 쓰인 지원 건)를 센다.
+    uses = mapped ∪ used 의 지원 건 수. 그래프가 없으면 예전 문자열 검색으로 센다."""
+    if graph is None:
+        for app in apps:
+            blob = ""
+            for p in app["folder"].rglob("*.md"):
+                try:
+                    blob += norm(p.read_text(encoding="utf-8"))
+                except (OSError, UnicodeDecodeError):
+                    pass
+            for exp in experiences:
+                if exp["stem"] and stem_pattern(exp["stem"]).search(blob):
+                    exp["uses"] += 1
+    else:
+        for x in experiences:
+            x["id"] = rel_id(x["path"])
+        by_id = {x["id"]: x for x in experiences}
+        nodes = {n["id"]: n for n in graph.get("nodes", [])}
+        for ed in graph.get("edges", []):
+            x = by_id.get(ed.get("target"))
+            if x is None:
+                continue
+            if ed.get("kind") == "maps":
+                req = nodes.get(ed.get("source"), {})
+                if req.get("application"):
+                    x["mapped"].add(req["application"])
+            elif ed.get("kind") == "uses":
+                doc = nodes.get(ed.get("source"), {})
+                app = ed.get("application") or doc.get("application")
+                if app:
+                    x["used"].add(app)
+        for x in experiences:
+            x["uses"] = len(x["mapped"] | x["used"])
     experiences.sort(key=lambda e: (-e["uses"], -e["mtime"]))
 
 
@@ -585,6 +650,37 @@ td.when .small, td.golinks { white-space:nowrap; }
 .links a { text-decoration:none; font-size:13px; }
 .links a:hover { color:var(--accent); }
 
+/* 연결 지도 (그래프) */
+.gsub { font-family:var(--mono); font-size:10px; font-weight:600; letter-spacing:0.09em;
+        text-transform:uppercase; color:var(--ink-muted); margin:26px 0 9px; }
+.gsub:first-of-type { margin-top:0; }
+.legend { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:12px; color:var(--ink-2);
+          margin:0 0 10px; }
+.legend .cell { width:auto; min-width:18px; padding:0 4px; white-space:nowrap; height:18px; font-size:10px; vertical-align:-5px; margin-right:5px; }
+table.matrix { min-width:0; width:auto; }
+.matrix th, .matrix td { padding:8px 10px; }
+.matrix thead th { text-transform:none; letter-spacing:0; vertical-align:bottom; max-width:140px;
+                   white-space:normal; line-height:1.35; }
+.matrix th.rowh { font-size:13px; font-weight:500; color:var(--ink); text-transform:none;
+                  letter-spacing:0; padding-left:14px; text-align:left; white-space:nowrap;
+                  max-width:260px; overflow:hidden; text-overflow:ellipsis; }
+.matrix td.c { text-align:center; }
+.cell { --c:transparent; display:inline-flex; align-items:center; justify-content:center;
+        width:30px; height:24px; border-radius:6px; font-size:11px; font-weight:600;
+        color:var(--ink); border:1px solid var(--line);
+        background:color-mix(in srgb, var(--c) 22%, transparent); }
+.cell.map { --c:var(--st-sub); border-color:color-mix(in srgb, var(--c) 55%, transparent); }
+.cell.use { --c:var(--st-intv); border-color:color-mix(in srgb, var(--c) 55%, transparent); }
+.cell.both { --c:var(--st-test); border-color:color-mix(in srgb, var(--c) 55%, transparent); }
+.cell.none { color:var(--ink-muted); font-weight:400; }
+.matrix tr.dim th.rowh { color:var(--ink-muted); }
+.gap0 { color:var(--critical); font-weight:600; }
+.gap1 { color:var(--warn-ink,#8a5a00); font-weight:600; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .gap1 { color:var(--warning); } }
+:root[data-theme="dark"] .gap1 { color:var(--warning); }
+.bar { display:inline-block; height:8px; border-radius:4px; background:var(--st-sub);
+       vertical-align:1px; margin-right:6px; min-width:2px; }
+.bar.gapbar { background:var(--critical); }
 .empty { padding:22px 18px; color:var(--ink-muted); font-size:13px; }
 .sample { font-size:10px; border:1px solid var(--line); border-radius:3px; padding:0 4px;
           color:var(--ink-muted); margin-left:6px; vertical-align:1px; }
@@ -1006,11 +1102,144 @@ def write_board(apps, today):
     return True
 
 
+# ── 그래프 구역 ─────────────────────────────────────────────────────────
+
+def result_of(a):
+    """서류 결과: 통과 / 탈락 / 진행·미정. a 는 collect_applications 가 정규화한 지원 건이 우선."""
+    if any("서류" in x for x in a.get("passed") or []):
+        return "pass", "서류 통과"
+    if a.get("stage") == "불합격" and step_group(a.get("exit_stage") or "") == "서류":
+        return "fail", "서류 탈락"
+    return "wait", "진행·미정"
+
+
+def graph_empty(msg):
+    return f"<div class='card'><div class='empty'>{msg}</div></div>"
+
+
+def graph_section(graph, exps, apps=()):
+    h = ["<section id='graph'><div class='sec-head'><span class='sec-tag'>04 — 연결 지도</span>"
+         "<h2>경험·지원 건·기술의 연결</h2><p>문서의 <code>[[링크]]</code>와 표를 그래프로 읽은 "
+         "결과입니다. <b>매핑</b>은 <code>strategy.md</code> 표의 대응 경험, <b>사용</b>은 그 밖의 "
+         "문서(자소서 등)에서 건 링크입니다.</p></div>"]
+    if graph is None:
+        why = "; ".join(e(w) for w in GRAPH_WARNINGS) or "그래프를 읽지 못했습니다"
+        h.append(graph_empty(f"그래프가 없어 이 구역을 비워 둡니다 ({why}). "
+                             "<code>python3 build-graph.py</code>가 있는 폴더에서 빌더를 돌리세요."))
+        h.append("</section>")
+        return "".join(h)
+
+    nodes = graph.get("nodes", [])
+    gapps = sorted((n for n in nodes if n.get("kind") == "Application"), key=lambda n: n["id"])
+    reqs = [n for n in nodes if n.get("kind") == "Requirement"]
+    skills = [n for n in nodes if n.get("kind") == "Skill"]
+    unparsed = set(norm(x) for x in graph.get("unparsed", []))
+    edges = graph.get("edges", [])
+    exp_name = {x["id"]: x["title"] for x in exps}
+
+    # 1) 경험 × 지원 건
+    h.append("<div class='gsub'>경험 × 지원 건</div>")
+    if not exps or not gapps:
+        h.append(graph_empty("경험 원자와 지원 건이 모두 있어야 표가 그려집니다. "
+                             "<code>strategy.md</code>의 <code>대응 경험</code> 칸에 "
+                             "<code>[[/me/experiences/파일명]]</code> 링크를 거세요."))
+    else:
+        h.append("<div class='legend'>"
+                 "<span><span class='cell map'>매</span>매핑됨</span>"
+                 "<span><span class='cell use'>문</span>문서에 사용됨</span>"
+                 "<span><span class='cell both'>매·문</span>둘 다</span>"
+                 "<span><span class='cell none'>·</span>없음</span></div>")
+        h.append("<div class='card tablecard'><table class='matrix'><thead><tr><th></th>")
+        # stage 별칭·"불합격 (서류)" 같은 예전 표기는 collect_applications 가 이미 풀어 두었다
+        by_folder = {rel_id(x["folder"]): x for x in apps}
+        for a in gapps:
+            kind, label = result_of(by_folder.get(a["id"], a))
+            chip = {"pass": "st-pass", "fail": "st-fail", "wait": "st-skip"}[kind]
+            h.append(f"<th><span class='co'>{e(short(a.get('company') or a['id']))}</span><br>"
+                     f"<span class='chip {chip}'>{e(label)}</span></th>")
+        h.append("</tr></thead><tbody>")
+        for x in exps:
+            dim = "" if x["uses"] else " class='dim'"
+            h.append(f"<tr{dim}><th class='rowh' scope='row' title=\"{e(x['title'])}\">"
+                     f"<a href=\"{doc_link(x['path'])}\" style='text-decoration:none'>"
+                     f"{e(x['title'])}</a></th>")
+            for a in gapps:
+                m, u = a["id"] in x["mapped"], a["id"] in x["used"]
+                cls, txt, tip = (("both", "매·문", "매핑 + 문서에 사용") if m and u else
+                                 ("map", "매", "전략에 매핑됨") if m else
+                                 ("use", "문", "문서에 사용됨") if u else
+                                 ("none", "·", "없음"))
+                h.append(f"<td class='c'><span class='cell {cls}' title='{tip}'>{txt}</span></td>")
+            h.append("</tr>")
+        h.append("</tbody></table></div>")
+
+    # 2) 지원 건별 요구사항·빈칸
+    h.append("<div class='gsub'>지원 건별 요구사항 · 빈칸</div>")
+    if not gapps:
+        h.append(graph_empty("지원 건이 없습니다. <code>applications/_template/</code>을 복사해 "
+                             "회사 폴더를 만드세요."))
+    else:
+        h.append("<div class='card tablecard'><table><thead><tr><th>지원 건</th><th>요구사항</th>"
+                 "<th>빈칸 (대응 경험 없음)</th></tr></thead><tbody>")
+        for a in gapps:
+            mine = [r for r in reqs if r.get("application") == a["id"]]
+            gaps = sum(1 for r in mine if r.get("gap"))
+            strategy_unread = any(u.startswith(a["id"] + "/") for u in unparsed)
+            if strategy_unread:
+                cells = ("<td colspan='2'><span class='warn'>표를 못 읽음</span> "
+                         "<span class='mute small'>— strategy.md 표 헤더에 <code>대응 경험</code> "
+                         "열이 있어야 합니다</span></td>")
+            elif not mine:
+                cells = ("<td colspan='2'><span class='mute'>요구사항 없음 — "
+                         "<code>strategy.md</code>에 매핑 표를 만드세요</span></td>")
+            else:
+                w = int(round(60 * gaps / len(mine)))
+                cells = (f"<td class='num'>{len(mine)}개</td><td class='num'>"
+                         f"<span class='bar gapbar' style='width:{w}px'></span>"
+                         + (f"<span class='crit'>{gaps}개</span>" if gaps
+                            else "<span class='ok'>0개</span>") + "</td>")
+            h.append(f"<tr><td><span class='co'>{e(a.get('company') or a['id'])}</span> "
+                     f"<span class='role'>{e(a.get('role') or '')}</span></td>{cells}</tr>")
+        h.append("</tbody></table></div>")
+
+    # 3) 기술별 증명 경험 수
+    h.append("<div class='gsub'>기술별 증명 경험 수</div>")
+    if not skills:
+        h.append(graph_empty("<code>me/skills.md</code> 표에 <code>증명 경험</code>(또는 "
+                             "<code>근거 경험</code>) 열을 만들고 경험 링크를 거세요."))
+    else:
+        proof = {}
+        for ed in edges:
+            if ed.get("kind") == "demonstrates":
+                proof.setdefault(ed.get("target"), []).append(ed.get("source"))
+        h.append("<div class='card tablecard'><table><thead><tr><th>기술</th><th>증명 경험</th>"
+                 "<th>경험</th></tr></thead><tbody>")
+        last = None
+        for sk in sorted(skills, key=lambda n: (n.get("section", ""), n["id"])):
+            sec = sk.get("section", "")
+            if sec != last:
+                h.append(f"<tr><td colspan='3' class='mute small' style='padding-bottom:4px'>"
+                         f"{e(sec) or '(제목 없음)'}</td></tr>")
+                last = sec
+            src = sorted(set(proof.get(sk["id"], [])))
+            n = len(src)
+            cls = "gap0" if n == 0 else "gap1" if n == 1 else ""
+            note = " ⚠ 근거 없음" if n == 0 else " ⚠ 근거 1개" if n == 1 else ""
+            names = " · ".join(e(exp_name.get(x) or Path(x).stem) for x in src) or "—"
+            h.append(f"<tr><td>{e(sk.get('name') or sk['id'])}</td>"
+                     f"<td class='num'><span class='{cls}'>{n}개{note}</span></td>"
+                     f"<td class='role'>{names}</td></tr>")
+        h.append("</tbody></table></div>")
+    h.append("</section>")
+    return "".join(h)
+
+
 def build():
     exps = collect_experiences()
     apps = collect_applications()
-    count_usage(exps, apps)
-    board_written = write_board(apps, date.today().isoformat())
+    graph = load_graph()
+    count_usage(exps, apps, graph)
+    board_written = write_board(apps, date.today().isoformat()) if WRITE_BOARD else False
 
     active = [a for a in apps if a["stage"] not in TERMINAL]
     closed = [a for a in apps if a["stage"] in TERMINAL]
@@ -1150,8 +1379,8 @@ def build():
 
     # ── 03 경험 원자 ──
     h.append("<section id='exps'><div class='sec-head'><span class='sec-tag'>03 — 경험 원자</span>"
-             "<h2>지원 건에 자주 쓰인 순</h2><p>회사 폴더의 마크다운에서 경험 파일이 참조된 "
-             "횟수로 정렬합니다. <code>strategy.md</code> 매핑표에 링크를 걸면 집계에 "
+             "<h2>지원 건에 자주 쓰인 순</h2><p>전략 표에 매핑됐거나 문서에서 링크된 "
+             "지원 건 수로 정렬합니다. <code>strategy.md</code> 매핑표에 링크를 걸면 집계에 "
              "잡힙니다.</p></div>")
     if exps:
         tag_counts = Counter(t for x in exps for t in x["tags"])
@@ -1195,9 +1424,12 @@ def build():
                  "만드세요.</div></div>")
     h.append("</section>")
 
-    # ── 04 바로가기 ──
+    # ── 04 연결 지도 ──
+    h.append(graph_section(graph, exps, apps))
+
+    # ── 05 바로가기 ──
     h.append("<section id='links'><div class='sec-head'>"
-             "<span class='sec-tag'>04 — 바로가기</span><h2>자주 여는 문서</h2></div>"
+             "<span class='sec-tag'>05 — 바로가기</span><h2>자주 여는 문서</h2></div>"
              "<div class='links'>")
     groups = [
         ("나 (사실의 출처)", [("커리어 서사", "me/narrative.md"),
@@ -1231,12 +1463,13 @@ def build():
              f"마지막 생성 {now}</div></footer>")
     h.append(f"<script>{JS.replace(chr(95)*2 + 'PAGE_SIZE' + chr(95)*2, str(PAGE_SIZE))}</script></body></html>")
 
+    OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text("".join(h), encoding="utf-8")
     print(f"✓ {OUT.name} 생성 — 경험 원자 {len(exps)}개, 지원 건 {len(apps)}건, "
           f"링크 {LINK_SCHEME}")
     if board_written:
         print("✓ applications/index.md 자동 블록 갱신")
-    for w in WARNINGS:
+    for w in WARNINGS + GRAPH_WARNINGS:
         print(f"⚠ {w}")
 
 
